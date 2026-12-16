@@ -365,10 +365,9 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const T=(t,hl)=>({id:uid(),t:t||'',done:false,hl:!!hl});
 const mk=(p,i1,i2,o)=>({prio:[T(p,!!p)],imp:[T(i1),T(i2)],other:o.map(x=>T(x))});
 const DEF={synced:false,gd:false,gdFolder:null,updatedAt:0,lastBackup:null,energy:null,date:null,hist:{},demo:false,
-  tasks:{haute:mk('Préparer le devis client','Répondre aux 3 mails urgents','Appeler la mutuelle',['Ranger le bureau 15 min','Faire la liste de courses']),
-         basse:mk('Envoyer un seul message important','Lancer une machine','Boire un grand verre d\'eau',[])},
-  plaisir:{t:'Un thé et dix pages de mon livre',done:false},
-  slots:[{k:'yoga',done:true},{k:'eau',done:false},{k:'marche',done:false},null,null,null],
+  tasks:{haute:mk('','','',[]),basse:mk('','','',[])},
+  plaisir:{t:'',done:false},
+  slots:[null,null,null,null,null,null],
   mandala:{},color:'#ff9a5c',mant:null,
   bubbles:{b1:'',b2:'',b3:'',b4:''},gifts:['','',''],
   note:'',min:15,hide:false,snd:true};
@@ -423,7 +422,7 @@ function seedDemo(){
   S.hist[dkey(dAgo(2))]={x:1,e:'haute',t:[{t:'Préparer le devis client',d:true,l:'Priorité'},{t:'Répondre aux 3 mails urgents',d:true,l:'Importante'},{t:'Appeler la mutuelle',d:true,l:'Importante'},{t:'Ranger le bureau 15 min',d:false,l:'Autre'}],p:{t:'Une série sur le canapé',d:true},g:['un compliment','un rayon de soleil','un bon café'],r:[{k:'yoga',d:true},{k:'marche',d:true},{k:'eau',d:false}],b:{b4:'Idée : un mini-atelier pour freelances TDAH'}};
   S.hist[dkey(dAgo(3))]={x:1,e:'haute',t:[{t:'Finir la présentation',d:true,l:'Priorité'},{t:'Payer la facture',d:false,l:'Importante'}],p:null,g:['un film'],r:[{k:'sport',d:true}],b:{}};
 }
-if(!S.date){S.date=todayK;if(!Object.keys(S.hist).length)seedDemo();save()}
+if(!S.date){S.date=todayK;save()}
 else if(S.date<todayK)rollover(S.date);
 
 
