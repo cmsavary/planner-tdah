@@ -385,7 +385,7 @@ if(!S)try{ /* reprise de l'ancienne version */
 if(!S&&window.claude?.hot?.data?.tasks)S=window.claude.hot.data;
 S=Object.assign(structuredClone(DEF),S||{});
 while(S.gifts.length<3)S.gifts.push('');
-const GCLIENT=''; /* identifiant client Google : à coller entre les guillemets, voir le guide de mise en place */
+const GCLIENT='50680276700-2buecq9tet8l3k86v66om6km5o8kk5i4.apps.googleusercontent.com'; /* identifiant client Google : à coller entre les guillemets, voir le guide de mise en place */
 const GD={tok:null,busy:false,syncing:false,timer:null,last:''};
 const save=()=>{S.updatedAt=Date.now();try{localStorage.setItem('planner-tdah-v2',JSON.stringify(S))}catch(e){}if(GD.tok&&!GD.syncing)gdSchedule()};
 window.claude?.hot?.snapshot?.(()=>S);
