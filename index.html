@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planner énergie haute basse</title>
+<meta name="claude:search" content="Prototype cliquable d'un planner quotidien en ligne avec deux pages, énergie haute et énergie basse. Mantra du jour avec mini-mandala à colorier, tâche prioritaire, tâches importantes et autres tâches à cocher, surligner et écrire, case qui se remplit, tâche plaisir, roue de tirage au sort, minuteur visuel doux, vignettes de routines à placer dans des emplacements, vide-cerveau en bulles et cadeaux du jour. Style planner numérique pastel, calme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf5,#1e1a17);--card:light-dark(#ffffff,#2a2420);--ink:light-dark(#1d2433,#f3ece4);--soft:light-dark(#5b6272,#bfb4a8);
+--line:light-dark(#efe2d4,#3d342d);--acc:#ff7a4d;--acc2:light-dark(#ffe0cc,#5a3527);--mark:light-dark(#fff07a,#8a7a1a);--done:light-dark(#ffb38f,#c9663f);
+--or:light-dark(#e8833a,#ff9a5c);--orbg:light-dark(#fdebdc,#4a3322);--teal:light-dark(#2f8f8a,#6fd0c8);--tealbg:light-dark(#e1f1f0,#223a3a);--vio:light-dark(#8b6cc4,#b9a2ec);--viobg:light-dark(#eee6f8,#352c4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-e=basse]{--bg:#232a45;--card:#2d365a;--ink:#eef0fb;--soft:#b7bedb;--line:#3d4772;--acc:#9fb4ff;--acc2:#3a4677;--mark:#6a5fb0;--done:#7d93f0;--orbg:#4a3a55;--tealbg:#27444f;--viobg:#3b3a6e;color-scheme:dark}
+:root[data-theme=dark] body[data-e=basse]{--bg:#181d33;--card:#212844}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:21px;margin-bottom:6px}
+.band{padding:clamp(14px,2vw,26px) max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.stack{display:grid;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mq{display:inline-block;font-size:13px;color:var(--soft);border:1px dashed var(--soft);border-radius:99px;padding:1px 10px;margin-left:6px;vertical-align:middle;font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 13px Lexend,sans-serif;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.tag::before{content:"";width:8px;height:8px;border-radius:9px;background:currentColor}
+.t-or{background:var(--orbg);color:var(--or)}.t-te{background:var(--tealbg);color:var(--teal)}.t-vi{background:var(--viobg);color:var(--vio)}
+.date{color:var(--soft);margin:0 0 4px}
+.under{display:inline-block;border-bottom:4px solid var(--or);padding-bottom:2px;margin-bottom:8px}
+.sub{margin:0;color:var(--soft)}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.grid2{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* mantra */
+.mant{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:stretch}
+@media(max-width:700px){.mant{grid-template-columns:minmax(0,1fr)}}
+.mbox{background:var(--orbg);border-radius:22px;padding:24px}
+.mbox h2{color:var(--or);font-size:18px}
+.mtxt{font:600 clamp(22px,3vw,30px)/1.25 Lexend,sans-serif;margin:10px 0 8px}
+.mau{margin:0 0 14px;color:var(--soft)}
+.mand{display:grid;place-items:center;gap:8px;text-align:center}
+.mand svg{width:min(100%,190px);height:auto}
+.mand path,.mand ellipse,.mand circle{stroke:var(--ink);stroke-width:1.6;cursor:pointer}
+.mand [data-r]{fill:var(--card)}
+.sw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:99px;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.small{font-size:14px;color:var(--soft);margin:0}
+/* energy */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px;gap:4px;width:max-content;max-width:100%;flex-wrap:wrap}
+.seg button{min-height:48px;padding:0 24px;border-radius:99px;font-weight:700;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1d2433}
+/* tasks */
+.grp{margin-top:14px}
+.grp h3{font-size:15px;color:var(--soft);font-weight:600;margin-bottom:4px}
+.grp.p h3{color:var(--or)}
+.trow{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:2px 0}
+.grp.p .trow{background:var(--orbg);border:2px solid var(--or);border-radius:14px;padding:4px 6px}
+.ck{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.ck span{width:26px;height:26px;border:2.5px solid var(--soft);border-radius:8px;display:grid;place-items:center;transition:.25s}
+.grp.p .ck span{border-color:var(--or)}
+.trow.done .ck span{background:var(--acc);border-color:var(--acc)}
+.grp.p .trow.done .ck span{background:var(--or);border-color:var(--or)}
+.trow.done .ck span::after{content:"";width:7px;height:13px;border:solid #1d2433;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.trow input{flex:1;font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;padding:8px 6px;border-radius:6px}
+.trow input::placeholder{color:var(--soft);opacity:.7}
+.trow.hl input{background:linear-gradient(transparent 35%,var(--mark) 35%,var(--mark) 88%,transparent 88%)}
+.trow.done input{text-decoration:line-through 2px;color:var(--soft)}
+.trow.pick{animation:glow 1.6s ease 2}
+@keyframes glow{50%{background:var(--acc2)}}
+.ib{flex:none;width:44px;height:44px;border-radius:12px;color:var(--soft);display:grid;place-items:center}
+.ib:hover{background:var(--acc2);color:var(--ink)}
+.ib svg{width:20px;height:20px}
+.trow.hl .hlb{color:var(--ink);background:var(--mark)}
+.add{margin-top:10px;display:flex;gap:8px}
+.add input{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;background:var(--acc);color:#1d2433;font-weight:700}
+.btn.ghost{background:var(--acc2);color:var(--ink)}
+.limit{font-size:14px;color:var(--soft);margin:10px 0 0}
+/* day box */
+.day{position:relative;height:200px;border-radius:20px;border:2.5px solid var(--acc);overflow:hidden;display:grid;place-items:center;text-align:center;background:var(--bg)}
+.fill{position:absolute;left:0;right:0;bottom:0;background:var(--done);transition:height .8s ease}
+.day.full .fill{background:var(--acc)}
+.day p{position:relative;margin:0;padding:12px;font-family:Lexend,sans-serif;font-size:20px;color:var(--ink)}
+.day small{display:block;font-family:"Atkinson Hyperlegible",sans-serif;font-size:15px;color:var(--ink);opacity:.85;margin-top:4px}
+.plz{background:var(--viobg);border-color:transparent}
+.plz h2{color:var(--vio)}
+.plz .trow{border:0;background:var(--card);border-radius:14px;padding:4px 8px}
+.plz .ck span{border-color:var(--vio)}
+.plz .trow.done .ck span{background:var(--vio);border-color:var(--vio)}
+.heart{width:22px;height:22px;flex:none;color:var(--vio)}
+/* wheel */
+.wheelbox{position:relative;width:min(100%,300px);margin:0 auto}
+.wheelbox svg{width:100%;height:auto;display:block}
+#wheel{transition:transform 4s cubic-bezier(.15,.8,.15,1);transform-origin:50% 50%}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border:14px solid transparent;border-top:22px solid var(--ink);border-bottom:0}
+.res{min-height:52px;text-align:center;font-family:Lexend,sans-serif;font-size:18px;margin:12px 0}
+/* timer */
+.tbox{display:grid;place-items:center;position:relative;width:min(100%,240px);margin:0 auto}
+.tbox svg{width:100%;height:auto}
+#arc{transition:stroke-dashoffset 1s linear}
+.tnum{position:absolute;font-family:Lexend,sans-serif;font-size:34px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}
+label.chk{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--soft);font-size:15px;min-height:44px}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+/* routines */
+.shelf{background:var(--acc2);border-radius:18px;padding:14px;margin:12px 0}
+.shelf h3{font-size:15px;margin-bottom:10px}
+.pal{display:flex;gap:10px;flex-wrap:wrap}
+.stk{min-width:96px;min-height:64px;border-radius:16px;background:var(--card);box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;padding:6px 10px;cursor:grab;touch-action:manipulation}
+.stk b{font-size:26px;font-weight:400;line-height:1.2}
+.stk[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px;background:var(--acc2)}
+.slot{cursor:pointer}
+.board{border:2px solid var(--line);border-radius:22px;padding:16px;background:var(--bg)}
+.board h3{font-size:15px;margin-bottom:10px}
+.slots{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.slot{position:relative;min-height:92px;border:2.5px dashed var(--soft);border-radius:14px;display:grid;place-items:center;color:var(--soft);transition:.2s;opacity:.9}
+.slot.over{border-color:var(--acc);background:var(--acc2)}
+.slot .plus{font-size:13px;text-align:center}
+.slot.full{border-style:solid;border-color:var(--line);background:var(--card);opacity:1}
+.slot.ok{background:var(--acc);border-color:var(--acc);color:#1d2433}
+.slot .st{display:flex;flex-direction:column;align-items:center;font-size:14px;padding:8px;color:inherit;width:100%;height:100%;justify-content:center}
+.slot .st b{font-size:28px;font-weight:400;line-height:1.2}
+.slot .x{position:absolute;top:-10px;right:-10px;width:28px;height:28px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:16px;line-height:1}
+/* vide-cerveau */
+.qs{margin:10px 0 18px;padding-left:20px;color:var(--soft)}
+.qs li{margin:3px 0}
+.bubbles{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.bubbles{grid-template-columns:minmax(0,1fr)}}
+.bub{position:relative;min-height:230px;display:flex;flex-direction:column}
+.bub svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bub svg *{fill:var(--card);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.bub .in{position:relative;display:flex;flex-direction:column;flex:1;padding:14% 13% 12%}
+.cloud .in{padding:20% 16% 16%}
+.plz .tag{margin-left:0}
+.cloud svg *{stroke:var(--teal)}
+.round svg *{stroke:var(--vio)}
+.idea svg *{stroke:var(--or);stroke-dasharray:7 6}
+.bub label{font:600 14px Lexend,sans-serif;margin-bottom:4px}
+.cloud label{color:var(--teal)}.round label{color:var(--vio)}.idea label{color:var(--or)}
+.bub textarea{flex:1;min-height:90px;width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;padding:4px;resize:none}
+.bub textarea:focus-visible{outline:2px dashed var(--soft);outline-offset:0}
+/* cadeaux */
+.gifts .g{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--vio);padding:4px 0}
+.gifts .g svg{width:28px;height:28px;color:var(--vio);flex:none}
+.gifts input{flex:1;font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;padding:10px 4px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sug button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);border:1px solid var(--vio);color:var(--ink)}
+.sug button:hover{background:var(--viobg)}
+/* explain & table */
+.cols{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cols p{margin:6px 0 0;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Lexend,sans-serif;font-weight:600}
+td:first-child{font-weight:700}
+.y{color:light-dark(#1d7a4d,#7fd8a8)}.p{color:light-dark(#a35a00,#ffc07a)}.n{color:light-dark(#b3261e,#ff9a8f)}
+body[data-e=basse] .y{color:#7fd8a8}body[data-e=basse] .p{color:#ffc07a}body[data-e=basse] .n{color:#ff9a8f}
+ol.todo{margin:8px 0 0;padding-left:20px}ol.todo li{margin:6px 0}
+footer{color:var(--soft);font-size:14px}
+
+#hist details{border-bottom:1px solid var(--line)}
+#hist summary{cursor:pointer;padding:12px 0;min-height:44px}
+#hist .hd{padding:0 0 12px 4px}#hist .hd p{margin:4px 0}#hist ul{margin:4px 0;padding-left:20px}
+.d{text-decoration:line-through;color:var(--soft)}.d0{color:var(--soft)}
+#aiOut,#bk{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}#aiOut{min-height:130px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-e="haute">
+
+<main class="band"><div class="wrap stack">
+
+  <section aria-labelledby="hM">
+    <span class="tag t-or">Matin · ancrage</span>
+    <p class="date" id="today"></p>
+    <div class="mant">
+      <div class="mbox">
+        <h2 id="hM">Mon mantra du jour</h2>
+        <p class="mtxt" id="mtxt"></p>
+        <p class="mau" id="mau"></p>
+        <p class="small" style="margin-bottom:12px">Je le lis, je colorie, je respire.</p>
+      </div>
+      <div class="card mand">
+        <svg viewBox="0 0 200 200" id="mandala" role="img" aria-label="Mandala à colorier"></svg>
+        <div class="sw" id="sw" role="group" aria-label="Couleurs"></div>
+        <p class="small">Touche une forme pour la colorier. <button id="mclr" style="text-decoration:underline;min-height:44px;padding:0 6px;color:var(--soft)">Effacer</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ttl">
+    <h1 id="ttl" class="under">Énergie haute</h1>
+    <p class="sub" id="sub" style="margin-bottom:14px"></p>
+    <div class="seg" role="group" aria-label="Choisir ma page du jour">
+      <button id="eH" aria-pressed="true">Énergie haute</button>
+      <button id="eB" aria-pressed="false">Énergie basse</button>
+    </div>
+    <p class="small" style="margin-top:8px">Pas envie de choisir ? Énergie haute s'ouvre par défaut.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="hT">
+      <span class="tag t-te">Action · mes tâches</span>
+      <h2 id="hT">Mes tâches du jour</h2>
+      <div class="grp p"><h3>Ma priorité du jour</h3><div id="gP"></div></div>
+      <div class="grp"><h3>Mes 2 tâches importantes</h3><div id="gI"></div></div>
+      <div class="grp" id="gOw"><h3>Mes autres tâches</h3><div id="gO"></div>
+        <form class="add" id="addF"><label for="newT" style="position:absolute;left:-9999px">Nouvelle tâche</label><input id="newT" placeholder="Ajouter une tâche…" autocomplete="off"><button class="btn" type="submit">Ajouter</button></form>
+      </div>
+      <p class="limit" id="limit"></p>
+    </section>
+    <div class="stack">
+      <section class="card" aria-labelledby="hD">
+        <h2 id="hD">Ma journée</h2>
+        <div class="day" id="day"><div class="fill" id="fill"></div><p id="dayTxt"></p></div>
+      </section>
+      <section class="card plz" aria-labelledby="hPl">
+        <span class="tag t-vi">Juste pour moi</span>
+        <h2 id="hPl">Ma tâche pur kiff</h2>
+        <div class="trow" id="plz"></div>
+        <p class="small" style="margin-top:8px">Elle compte autant que les autres.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <section class="card" aria-labelledby="hW">
+      <h2 id="hW">La roue : je fais quoi, maintenant ?</h2>
+      <div class="wheelbox" style="margin-top:12px"><div class="ptr"></div><svg viewBox="0 0 300 300" aria-hidden="true"><g id="wheel"></g></svg></div>
+      <p class="res" id="res" aria-live="polite">Lance la roue, elle choisit pour toi.</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="spin">Lancer la roue</button><button class="btn ghost" id="goT">Lancer le minuteur dessus</button></div>
+    </section>
+    <section class="card" aria-labelledby="hTm">
+      <h2 id="hTm">Minuteur doux</h2>
+      <div class="tbox" style="margin-top:12px">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--line)" stroke-width="22"/><circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="var(--acc)" stroke-width="22" stroke-linecap="round" transform="rotate(-90 100 100)"/></svg>
+        <div class="tnum" id="tnum"></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="justify-content:center"><button class="btn" id="tGo">Démarrer</button><button class="btn ghost" id="tRe">Remettre à zéro</button></div>
+      <label class="chk"><input type="checkbox" id="hideN"> Cacher les chiffres, garder la couleur</label>
+      <label class="chk"><input type="checkbox" id="snd" checked> Petit son doux à la fin</label>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="hR">
+    <span class="tag t-te">Action · sans réfléchir</span>
+    <h2 id="hR">Mes routines du jour</h2>
+    <div class="shelf">
+      <h3>1. Je choisis une vignette</h3>
+      <div class="pal" id="pal"></div>
+    </div>
+    <div class="board">
+      <h3>2. Je la place dans un emplacement, puis je la touche quand c'est fait</h3>
+      <div class="slots" id="slots"></div>
+      <p class="small" id="pickMsg" aria-live="polite" style="margin-top:10px;color:var(--ink)"></p>
+    </div>
+    <p class="small" style="margin-top:10px">Sur ordinateur, glisse la vignette sur un emplacement. Au doigt, touche la vignette, puis touche l'emplacement voulu.</p>
+  </section>
+
+  <section class="card" id="ai" aria-labelledby="hA">
+    <span class="tag t-te">Coup de pouce IA</span>
+    <h2 id="hA">Je suis bloqué(e) sur une tâche</h2>
+    <p class="small" style="margin-bottom:12px">Voici le prompt à coller dans ton assistant IA habituel. Remplace les crochets par ta tâche, il la découpe en micro-tâches.</p>
+    <textarea id="aiOut" readonly aria-label="Prompt à copier"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn" id="stuck">Copier le prompt</button><span class="small" id="aiMsg" aria-live="polite"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="hV">
+    <span class="tag t-te">Action · à côté</span>
+    <h2 id="hV">Mon vide-cerveau</h2>
+    <p class="small">Tout ce qui encombre ma tête sort ici. Pas de tri, pas de règle. Nuages : ce qui pèse. Bulle : ce que je ressens. Pointillés : ce que je veux garder.</p>
+    <ul class="qs"><li>Qu'est-ce qui m'embête, là, maintenant ?</li><li>Quelle émotion forte me traverse aujourd'hui ?</li><li>Quelle idée ne faut-il surtout pas que j'oublie ?</li></ul>
+    <div class="bubbles" id="bubbles"></div>
+  </section>
+
+  <section class="card plz gifts" aria-labelledby="hG">
+    <span class="tag t-vi">Soir · décompression</span>
+    <h2 id="hG">Mes 3 cadeaux du jour</h2>
+    <p class="small" style="margin-bottom:8px">Ce qui m'a fait du bien, même tout petit.</p>
+    <div id="gifts"></div>
+    <div class="sug" id="sug"></div>
+  </section>
+
+  <section class="card" aria-labelledby="hH">
+    <span class="tag t-or">Mes jours passés</span>
+    <h2 id="hH">Mon historique</h2>
+    <p class="small" style="margin-bottom:10px">Chaque matin repart d'une page vierge. La veille est rangée ici automatiquement.</p>
+    <div id="hist"></div>
+  </section>
+
+  <section class="card" aria-labelledby="hB">
+    <h2 id="hB">Mes données</h2>
+    <div id="gdBox" style="margin:6px 0 16px">
+      <p class="small" id="gdStatus" style="color:var(--ink);margin-bottom:8px"></p>
+      <div class="row"><button class="btn" id="gdBtn" hidden>Se connecter avec Google</button><a id="gdLink" class="small" target="_blank" rel="noopener" hidden style="text-decoration:underline;color:var(--ink)">Ouvrir mon dossier dans Drive</a></div>
+    </div>
+    <p class="small" style="margin-bottom:6px">Tout est enregistré tout seul dans ce navigateur. Sans compte Google, télécharge un fichier de sauvegarde et range-le dans un dossier à toi (par exemple Documents &gt; Planner). <span class="mq">Le téléchargement ne marche pas dans cet aperçu, seulement sur ton site</span></p>
+    <p class="small" id="bkStatus" style="margin-bottom:12px;color:var(--ink)"></p>
+    <div class="row"><button class="btn" id="bkDl">Télécharger ma sauvegarde</button>
+      <label class="btn ghost" for="bkFile" style="display:inline-grid;place-items:center;cursor:pointer">Importer un fichier</label><input type="file" id="bkFile" accept=".json,application/json" style="position:absolute;left:-9999px"></div>
+    <p class="small" id="bkMsg" aria-live="polite" style="margin-top:8px"></p>
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Autre méthode : copier et coller</summary>
+      <div class="row"><button class="btn ghost" id="bkCopy">Copier mes données</button><button class="btn ghost" id="bkRest">Restaurer depuis la case</button></div>
+      <textarea id="bk" aria-label="Sauvegarde" placeholder="Pour restaurer : colle ici une sauvegarde copiée plus tôt." style="margin-top:10px;min-height:70px"></textarea>
+    </details>
+  </section>
+
+</div></main>
+
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+  <h2 style="font-size:28px">Comment marche ce planner <span class="mq">Texte provisoire</span></h2>
+  <div class="cols" style="margin-top:14px">
+    <div><h3>Une page selon ton énergie</h3><p>Le matin, tu choisis haute ou basse. La page basse garde l'essentiel : une priorité et deux tâches importantes. Le reste attend demain, et une journée « petite » compte quand même.</p></div>
+    <div><h3>La roue contre la paralysie du choix</h3><p>Quand tout paraît urgent, décider coûte plus que faire. La roue décide à ta place, tu n'as plus qu'à commencer.</p></div>
+    <div><h3>Un temps qu'on voit fondre</h3><p>Le minuteur montre le temps comme une couleur qui rétrécit, sans tic-tac ni alarme stridente. Les chiffres peuvent se cacher.</p></div>
+  </div>
+  <p style="margin-top:16px;color:var(--soft)">Ici viendront les pages sur le fonctionnement du cerveau TDAH (fonctions exécutives, rapport au temps, motivation par l'intérêt). Contenu à écrire et à sourcer.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 style="font-size:28px">Ce que chaque support sait faire</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Fonction</th><th>Page web (ce prototype)</th><th>Notion</th><th>PDF interactif</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+  <p class="small" style="margin-top:8px">Vert : natif. Orange : possible avec un détour. Rouge : non.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="card">
+    <h2>Maquette et décisions</h2>
+    <p style="margin:0;color:var(--soft)">Tâches, routines, textes, cadeaux et jours passés sont des exemples. Les citations viennent de ta liste sourcée (seulement celles marquées « vérifié »). Les mandalas sont des motifs de remplacement, un par jour.</p>
+    <p style="margin:10px 0 0"><button class="btn ghost" id="simDay">Simuler le lendemain matin</button></p>
+    <p class="small" style="margin-top:6px">Passe au jour suivant : range la page du jour dans l'historique, repart d'une page vierge et change le mantra.</p>
+    <ol class="todo">
+      <li>Bouton IA : il copie un message générique. Une vraie IA dans la page demanderait un service derrière, avec un coût à chaque usage.</li>
+      <li>Nouveau matin : tout repart vierge, routines comprises, et les tâches non faites ne sont pas reportées (décidé).</li>
+      <li>Connexion Google Drive : le code est écrit mais il ne peut pas fonctionner dans cet aperçu. Il faut ton identifiant Google (voir le guide de mise en place) et la page sur ton site.</li>
+      <li>Page basse : priorité et 2 tâches importantes, sans « autres tâches ». À confirmer.</li>
+      <li>Mantras : un par jour (décidé). Les 365 arrivent, ceux d'ici sont des exemples.</li>
+      <li>Liste des vignettes, possibilité d'en créer, nombre d'emplacements (6 ici).</li>
+      <li>Textes sur le cerveau TDAH à écrire, sourcer et faire relire.</li>
+    </ol>
+  </div>
+  <footer><p>Prototype. Les données saisies restent dans ce navigateur.</p></footer>
+</div></section>
+
+<script>
+{
+const MANT=[[0,1,"Commence donc par les petites choses.","Épictète"],[0,2,"Je ne poursuis pas mon chemin, […] c’est mon chemin qui me poursuit.","Jules Verne"],[0,4,"Le mieux est l'ennemi du bien.","Voltaire"],[0,6,"Tu dépendras moins de demain, si tu t’assures bien d’aujourd’hui.","Sénèque"],[0,7,"Je suis propre à semer, mais non pas à bâtir et à fonder.","Joseph Joubert"],[0,8,"J’écris à l’aventure.","Joachim du Bellay"],[0,10,"Et moi, à l’instant où je dis que tout change, je ne suis déjà plus le même.","Sénèque"],[0,11,"Le ciel est rougissant d’aurore ; le sentier s’ouvre merveilleux.","Rabindranath Tagore"],[0,12,"Cercle ravissant à décrire et qui recommence toujours.","Joseph Joubert"],[0,14,"Les pensées qui nous viennent valent mieux que celles que nous trouvons.","Joseph Joubert"],[0,15,"Je n'ai fait celle-ci plus longue que parce que je n'ai pas eu le loisir de la faire plus courte.","Blaise Pascal"],[0,16,"Laissons le jour au vulgaire ; créons un matin pour nous, pour nous seuls.","Sénèque"],[0,17,"On se ruine l’esprit à trop écrire ; on se rouille à n’écrire pas.","Joseph Joubert"],[0,18,"Le vent se lève ! … Il faut tenter de vivre !","Paul Valéry"],[0,19,"Heureux qui, comme Ulysse, a fait un beau voyage…","Joachim du Bellay"],[0,20,"Je m’éveillai dans le matin et trouvai mon jardin plein de merveilles et de fleurs.","Rabindranath Tagore"],[0,21,"Je pars en voyage les mains vides et le cœur plein d’attente.","Rabindranath Tagore"],[0,22,"Les petits faits inexpliqués contiennent toujours de quoi renverser toutes les explications des grands faits.","Paul Valéry"],[0,23,"Il faut s’appliquer aux affaires avec beaucoup de soin, mais sans inquiétude ni empressement.","François de Sales"],[0,24,"Ne demande donc pas l’impossible.","Marc Aurèle"],[0,25,"Ne te trouble pas ; fais en sorte d’être simple.","Marc Aurèle"],[0,26,"Rendre agréable ce qui ne l’avait pas encore été, est une espèce de création.","Joseph Joubert"],[0,28,"Enseigner, c’est apprendre deux fois.","Joseph Joubert"],[1,1,"Le plus grand secret pour le bonheur, c'est d'être bien avec soi.","Fontenelle"],[1,3,"Est-il contre la raison ou la justice de s’aimer soi-même ?","Vauvenargues"],[1,4,"Un héros, c'est celui qui fait ce qu'il peut.","Romain Rolland"],[1,5,"Quand je dis doucement, je n’entends pas négligemment, mais sans empressement et sans inquiétude.","François de Sales"],[1,6,"Ne nous troublons point à la vue de nos imperfections.","François de Sales"],[1,7,"Mais qu'aurais-je fait d'une vie qui n'eût été que roses ?","Colette"],[1,8,"Que ta raison donc ne s’afflige pas elle-même.","Marc Aurèle"],[1,9,"Que sert de remanier des plaies qui sont fermées, et d’être malheureux parce qu’on l’a été jadis ?","Sénèque"],[1,10,"Sois à toi-même ton spectateur, ton admirateur.","Sénèque"],[1,11,"Ne te fais pas cette opinion, et tout est bien.","Marc Aurèle"],[1,12,"Si de plus tu veux le paraître, parais-le à toi-même ; et c’est suffisant.","Épictète"],[1,14,"Les esprits simples et sincères ne se trompent jamais qu’à demi.","Joseph Joubert"],[1,15,"La crédulité qui vient du cœur ne fait aucun mal à l’esprit.","Joseph Joubert"],[1,16,"Un grand obstacle au bonheur, c'est de s'attendre à un trop grand bonheur.","Fontenelle"],[1,17,"Rappelle-toi ensuite que ni l’avenir ni le passé ne pèsent sur toi, mais seulement le présent.","Marc Aurèle"],[1,18,"Comprends bien cette vérité, et tu es debout ; tu peux revivre.","Marc Aurèle"],[1,19,"Il dépend de nous que l'infini ne manque pas du fini. Que le parfait ne manque pas de l'imparfait.","Charles Péguy"],[1,20,"J’ai la tête fort aimante et le cœur têtu.","Joseph Joubert"],[1,21,"Aucun vent constant n’a soufflé sur moi.","Joseph Joubert"],[1,22,"J’aime, comme l’alouette, à me promener loin et au-dessus de mon nid.","Joseph Joubert"],[1,23,"Il vaut mieux remuer une question, sans la décider, que la décider, sans la remuer.","Joseph Joubert"],[1,24,"Tu peux prétendre au repos sans que personne t’en veuille, sans regrets ni remords de conscience.","Sénèque"],[1,25,"Les anciens n’avaient pas l’esprit dressé comme nous à la contention, à l’effort.","Joseph Joubert"],[1,26,"Ne permettez jamais à vos désirs de vous inquiéter, pour petits et peu considérables qu’ils soient.","François de Sales"],[2,1,"Patience et longueur de temps Font plus que force ni que rage.","Jean de La Fontaine"],[2,2,"La patience est l'art d'espérer.","Vauvenargues"],[2,3,"Patience, patience, Patience dans l’azur ! Chaque atome de silence Est la chance d’un fruit mûr !","Paul Valéry"],[2,4,"Attends, et tu seras guéri. Que demandes-tu davantage ?","Jean-Jacques Rousseau"],[2,5,"Toute grâce provient de quelque patience, et par conséquent de quelque force qui s’exerce sur elle-même.","Joseph Joubert"],[2,6,"Pour arriver aux régions de la lumière, il faut passer par les nuages.","Joseph Joubert"],[2,7,"Et puis toute douleur a ses heures de relâche ou du moins ses adoucissements.","Sénèque"],[2,8,"Mainte fois les terreurs de la nuit se changent au matin en objets de risée.","Sénèque"],[2,9,"Que de fois le principe et le germe du bonheur sont sortis de ce qu’on nommait calamité !","Sénèque"],[2,10,"Le temps use l'erreur et polit la vérité.","Gaston, duc de Lévis"],[2,11,"La consolation que vous en recevrez vous aidera à porter doucement votre peine.","François de Sales"],[2,12,"La tranquillité de la vie peut quelquefois balancer, comme un contre-poids, la désolation du moment.","Joseph Joubert"],[2,13,"L’esprit conçoit avec douleur ; mais il enfante avec délices.","Joseph Joubert"],[2,14,"Le soir de la vie apporte avec soi sa lampe.","Joseph Joubert"],[2,15,"La vieillesse même, devant l’éternité, n’est que le premier instant d’un matin.","Joseph Joubert"],[2,16,"Nous devons l’unique science Que l’homme puisse conquérir Aux chercheurs dont la patience En a laissé les fruits mûrir.","Sully Prudhomme"],[2,17,"J’attendrai tranquille, la tête bas penchée, et pareil à la nuit durant sa vigile étoilée.","Rabindranath Tagore"],[2,18,"On dirait qu’il en est de nos pensées comme de nos fleurs.","Joseph Joubert"],[2,19,"On peut avancer longtemps dans la vie sans y vieillir.","Joseph Joubert"],[2,20,"Tes siècles se succèdent pour parfaire une frêle fleur des champs.","Rabindranath Tagore"],[3,1,"La raison et le sentiment se conseillent et se suppléent tour à tour.","Vauvenargues"],[3,2,"On doit exiger de moi que je cherche la vérité, mais non que je la trouve.","Denis Diderot"],[3,3,"Nous ne cherchons jamais les choses, mais la recherche des choses.","Blaise Pascal"],[3,4,"Il faut savoir entrer dans les idées des autres et savoir en sortir, comme il faut savoir sortir des siennes et y rentrer.","Joseph Joubert"],[3,5,"Chacun ne peut voir qu’à sa lampe ; mais il peut marcher ou agir à la lumière d’autrui.","Joseph Joubert"],[3,6,"Désobéir, c'est chercher.","Victor Hugo"],[3,7,"La vérité, c'est de chercher toujours la vérité.","Romain Rolland"],[3,8,"Tous les arts sont comme des miroirs où l'homme connaît et reconnaît quelque chose de lui-même qu'il ignorait.","Alain"],[3,9,"L'essentiel dans l'éducation ce n'est pas la doctrine enseignée, c'est l'éveil.","Ernest Renan"],[3,10,"Chaque homme est une humanité, une histoire universelle.","Jules Michelet"],[3,11,"Les maîtres d'écoles sont des jardiniers en intelligences humaines.","Victor Hugo"],[3,12,"Les livres sont des amis froids et sûrs.","Victor Hugo"],[3,13,"J’aime à voir deux vérités à la fois.","Joseph Joubert"],[3,14,"Cherchons nos lumières dans nos sentiments.","Joseph Joubert"],[3,15,"Une goutte de lumière vaut mieux à donner ou à recevoir qu’un océan d’obscurités.","Joseph Joubert"],[3,16,"Celui qui illumine une question, dore et colore la vérité.","Joseph Joubert"],[3,17,"Quelquefois même les pensées consolent des choses, et les livres consolent des hommes.","Joseph Joubert"],[3,18,"Pour bien entendre une belle et grande pensée, il faut peut-être autant de temps que pour la concevoir.","Joseph Joubert"],[3,19,"Le but de la dispute ou de la discussion ne doit pas être la victoire, mais l’amélioration.","Joseph Joubert"],[3,20,"Quand on aime, c’est le cœur qui juge.","Joseph Joubert"],[3,21,"Le cœur a ses raisons que la raison ne connaît point.","Blaise Pascal"],[3,22,"Connaître et être connu, voilà les deux points de repos ; tel sera le bonheur des âmes.","Joseph Joubert"],[3,23,"Il est des livres où l’on respire un air exquis.","Joseph Joubert"],[3,24,"Les beaux ouvrages n’enivrent pas, mais ils enchantent.","Joseph Joubert"],[3,25,"Peu de livres peuvent plaire toute la vie.","Joseph Joubert"],[4,1,"Homme libre, toujours tu chériras la mer.","Charles Baudelaire"],[4,2,"Que les soleils sont beaux dans les chaudes soirées ! Que l'espace est profond ! Que le cœur est puissant !","Charles Baudelaire"],[4,3,"Le ciel est, par-dessus le toit, Si bleu, si calme ! Un arbre, par-dessus le toit Berce sa palme.","Paul Verlaine"],[4,5,"Il faut aimer la nature et les hommes malgré la boue.","Jules Renard"],[4,6,"Tout est beau. Il faut parler d'un cochon comme d'une fleur.","Jules Renard"],[4,7,"Le tabac blanc ouvre à la nuit ses tubes étroits de parfum et ses corolles en étoile.","Colette"],[4,8,"Ô Nature ! ô ma mère !","Arthur Rimbaud"],[4,9,"L’année est une couronne qui se compose de fleurs, d’épis, de fruits et d’herbes sèches.","Joseph Joubert"],[4,10,"Les fleurs portent leurs parfums comme les arbres portent leurs fruits.","Joseph Joubert"],[4,11,"On jouit, par le jardinage, des pures délicatesses de l’agriculture.","Joseph Joubert"],[4,12,"Les ailes du papillon sont des feuilles colorées qui le soutiennent sur les fleurs.","Joseph Joubert"],[4,13,"Tout ce qu’apportent tes saisons est pour moi un fruit, ô nature.","Marc Aurèle"],[4,14,"Tout vient de toi, tout est en toi, tout rentre en toi.","Marc Aurèle"],[4,15,"C’est ainsi que le soleil fait éclore, mais ne cultive rien.","Joseph Joubert"],[4,16,"L’eau qui tombe du ciel est plus féconde.","Joseph Joubert"],[4,17,"L’agriculture produit le bon sens, et un bon sens d’une nature excellente.","Joseph Joubert"],[4,20,"Le soleil atteignit le milieu du ciel et les ramiers roucoulèrent dans l’ombre.","Rabindranath Tagore"],[4,21,"La marée monte avec un rire et le pâle éclat de la plage sourit.","Rabindranath Tagore"],[4,22,"Les enfants tiennent leurs jeux sur le rivage des mondes.","Rabindranath Tagore"],[4,25,"Il y a, pendant la pluie, une certaine obscurité qui allonge tous les objets.","Joseph Joubert"],[4,26,"La lumière est comme une humidité divine.","Joseph Joubert"],[4,27,"On dirait des gouttes lumineuses que l’œil pénètre d’un seul regard.","Joseph Joubert"],[5,1,"Jouis et fais jouir, sans faire de mal ni à toi ni à personne, voilà, je crois, toute la morale.","Chamfort"],[5,2,"Un pavillon à claires-voies Abrite doucement nos joies.","Paul Verlaine"],[5,3,"La joie venait toujours après la peine.","Guillaume Apollinaire"],[5,4,"Prends garde ! Le bonheur qui déborde éclabousse le voisin.","Jules Renard"],[5,5,"Un beau vers a douze pieds, et deux ailes.","Jules Renard"],[5,6,"Un mot si joli qu'on le voudrait avec des joues, pour l'embrasser.","Jules Renard"],[5,7,"Il voudrait donner à manger aux mots dans le creux de sa main.","Jules Renard"],[5,8,"L'accent circonflexe est l'hirondelle de l'écriture.","Jules Renard"],[5,9,"La bonne humeur est féconde en idées riantes, en perspectives, en espérances, en inventions pour le plaisir.","Joseph Joubert"],[5,10,"Tout ce qui occupe des autres, égaie ; tout ce qui n’occupe que de soi, attriste.","Joseph Joubert"],[5,11,"La gaieté clarifie l’esprit, surtout la gaieté littéraire.","Joseph Joubert"],[5,12,"Quand tu donnes, donne avec joie et en souriant.","Joseph Joubert"],[5,13,"Les beaux habits sont un signe de joie.","Joseph Joubert"],[5,14,"Le vrai comique excite, non pas seulement de la gaîté, mais de la joie.","Joseph Joubert"],[5,15,"Je reprends ma joie et mes ailes, et je vole à d’autres clartés.","Joseph Joubert"],[5,17,"Ne sens-tu pas de joie dans le fond de ton cœur ?","Rabindranath Tagore"],[5,21,"Ma voix simplement reprenait les mélodies ; mon cœur dansait à leur cadence.","Rabindranath Tagore"],[5,22,"Le chant doit produire de l’enchantement.","Joseph Joubert"],[5,23,"Le chant est le ton naturel de l’imagination.","Joseph Joubert"],[5,24,"Les beaux vers sont ceux qui s’exhalent comme des sons ou des parfums.","Joseph Joubert"],[5,25,"Il n’y a pas de musique plus agréable que les variations des airs connus.","Joseph Joubert"],[5,26,"Une absence totale d'humour rend la vie impossible.","Colette"],[5,27,"Dans les festins, il suffit d’être joyeux pour être aimable.","Joseph Joubert"],[5,28,"Ah ! bien au contraire : je veux que jamais la joie ne t’abandonne.","Sénèque"],[5,29,"Toute jouissance qui n’est point partagée perd sa douceur.","Sénèque"],[6,1,"Tout le malheur des hommes vient d'une seule chose, qui est de ne pas savoir demeurer en repos dans une chambre.","Blaise Pascal"],[6,2,"Ferme tes yeux à demi, Croise tes bras sur ton sein, Et de ton cœur endormi Chasse à jamais tout dessein.","Paul Verlaine"],[6,3,"Mieux vaut une conscience tranquille qu'une destinée prospère. J'aime mieux un bon sommeil qu'un bon lit.","Victor Hugo"],[6,4,"Sommeil, roi de tous les dieux, rois de tous les hommes...","Homère"],[6,5,"Ce qui est venu par la fatigue s’en va par le repos.","Sénèque"],[6,6,"Tu ne saurais imaginer quel bien-être j’éprouve à sentir ma lassitude se reposer sur elle-même.","Sénèque"],[6,7,"Le repos que tu te proposes Ne s’acquiert point à force de courir.","Sénèque"],[6,8,"J’approuve ta résolution : cache-toi au sein du repos, et cache même ton repos.","Sénèque"],[6,9,"Faites-vous une solitude intérieure en vous-même.","François de Sales"],[6,10,"La sagesse est le repos dans la lumière.","Joseph Joubert"],[6,11,"L’erreur agite ; la vérité repose.","Joseph Joubert"],[6,12,"La tendresse est le repos de la passion.","Joseph Joubert"],[6,13,"Où n’est pas l’agrément et quelque sérénité, là ne sont plus les belles-lettres.","Joseph Joubert"],[6,14,"L’enthousiasme est toujours calme, toujours lent, et reste intime.","Joseph Joubert"],[6,15,"Je te demande en grâce, permets qu’un instant je me repose à tes côtés.","Rabindranath Tagore"],[6,16,"La situation de l’âme qui les a eues se communique aux autres âmes, et y transporte son repos.","Joseph Joubert"],[6,17,"Alors naquit l’idée de cette vie heureuse qui coule doucement, sans obstacle, qui s’appartient toute à elle-même.","Sénèque"],[6,18,"Notre vie est du vent tissu.","Joseph Joubert"],[7,1,"Vivez, si m'en croyez, n'attendez à demain : / Cueillez dès aujourd'hui les roses de la vie.","Pierre de Ronsard"],[7,2,"Une heure n’est pas qu’une heure, c’est un vase rempli de parfums, de sons, de projets et de climats.","Marcel Proust"],[7,3,"Tâchez de garder toujours un morceau de ciel au-dessus de votre vie.","Marcel Proust"],[7,4,"Deux choses lui suffisent : agir présentement selon la justice, aimer la part qui lui est présentement faite.","Marc Aurèle"],[7,5,"Procure-toi donc sans cesse à toi-même cette retraite, et renouvelle-toi.","Marc Aurèle"],[7,6,"Enfin, souviens-toi que tu as en toi-même un petit domaine où tu peux te retirer.","Marc Aurèle"],[7,7,"Circonscris dans la durée le moment présent.","Marc Aurèle"],[7,8,"Souviens-toi toujours de cela ; rappelle-toi aussi qu’il faut bien peu de chose pour vivre heureux.","Marc Aurèle"],[7,9,"On jouit pleinement et avec sécurité de soi-même, quand on attend le lendemain sans inquiétude.","Sénèque"],[7,10,"Tu as pris dans tes mains chaque petit moment de ma vie.","Rabindranath Tagore"],[7,11,"Tu m’as fait infini, tel est ton plaisir.","Rabindranath Tagore"],[7,12,"La jeune lumière du matin, par la fenêtre, vient se répandre sur ton lit.","Rabindranath Tagore"],[7,13,"Mes yeux se sont lavés dans la lumière matinale — et c’est ton message à mon cœur.","Rabindranath Tagore"],[7,14,"Nous sommes bien fous de nous tant inquiéter de l’avenir.","Vauvenargues"],[7,15,"Tout est bien dans le bien : le présent, le passé et l’avenir.","Joseph Joubert"],[7,16,"Je suis une partie de tout, comme l'heure est une partie du jour.","Épictète"],[7,17,"Ce qui trouble les hommes, ce ne sont pas les choses, ce sont les opinions qu'ils en ont.","Épictète"],[7,18,"Qui peut, en effet, t’empêcher d’être simple et bon ?","Marc Aurèle"],[7,19,"Tu es le ciel et tu es le nid aussi bien.","Rabindranath Tagore"],[8,1,"Le rêve est une seconde vie.","Gérard de Nerval"],[8,2,"Le rêve, c'est le luxe de la pensée.","Jules Renard"],[8,3,"EST GRAND TEMPS DE RALLUMER LES ÉTOILES.","Guillaume Apollinaire"],[8,6,"La pensée est le labeur de l’intelligence, la rêverie en est la volupté.","Victor Hugo"],[8,7,"J’aurai rêvé le beau, comme ils disent qu’ils rêvent le bonheur.","Joseph Joubert"],[8,8,"Il est une philosophie pleine de fleurs, d’aménité et d’enjouement, science gaie autant que sublime.","Joseph Joubert"],[8,9,"Une douce lumière, imperceptiblement insinuée dans les esprits, y porte une joie qui s’y augmente par la réflexion.","Joseph Joubert"],[8,10,"L’illusion et la sagesse réunies sont le charme de la vie et de l’art.","Joseph Joubert"],[8,11,"Les illusions viennent du ciel, et les erreurs viennent de nous.","Joseph Joubert"],[8,12,"J'ai dans le pouce beaucoup plus de volonté que de logique.","Jules Renard"],[8,13,"Écrire avec la pointe de son cœur.","Jules Renard"],[8,14,"Les mots s’illuminent, quand le doigt du poëte y fait passer son phosphore.","Joseph Joubert"],[8,15,"Les poëtes sont enfants avec beaucoup de grandeur d’âme et avec une céleste intelligence.","Joseph Joubert"],[8,16,"Le talent poétique naît dans les âmes vives de l’impuissance de raisonner.","Joseph Joubert"],[8,17,"Tous les vers excellents sont comme des impromptus faits à loisir.","Joseph Joubert"],[8,18,"La lumière de ta musique illumine le monde.","Rabindranath Tagore"],[8,20,"À travers mon esprit, ton univers se tisse en paroles auxquelles ta joie communique la mélodie.","Rabindranath Tagore"],[8,21,"Oui, mes illusions brûleront toutes en une illumination de joie et mes désirs mûriront tous en fruits d’amour.","Rabindranath Tagore"],[9,1,"J'aime le courage féminin, son ingéniosité à organiser une vie blessée.","Colette"],[9,2,"Il n'y a qu'un héroïsme au monde : c'est de voir le monde tel qu'il est, — et de l'aimer.","Romain Rolland"],[9,6,"Ayons le cœur haut et l’esprit modeste.","Joseph Joubert"],[9,7,"Donne-moi la force de supporter légèrement mes chagrins et mes joies.","Rabindranath Tagore"],[9,8,"L'âme, plus puissante que la Fortune, se fait une vie heureuse ou misérable.","Sénèque"],[9,10,"Des yeux levés au ciel sont toujours beaux, quels qu’ils soient.","Joseph Joubert"],[9,11,"Qui n’a pas les faiblesses de l’amitié, n’en a pas les forces.","Joseph Joubert"],[9,13,"La meilleure partie de toi-même est hors de péril.","Sénèque"],[10,1,"Tu m’as fait connaître à des amis que je ne connaissais pas.","Rabindranath Tagore"],[10,2,"Tu m’as fait asseoir à des foyers qui n’étaient pas le mien.","Rabindranath Tagore"],[10,3,"Il n'y a pas d'amis : il y a des moments d'amitié.","Jules Renard"],[10,4,"Quand mes amis sont borgnes, je les regarde de profil.","Joseph Joubert"],[10,5,"Les enfants ont plus besoin de modèles que de critiques.","Joseph Joubert"],[10,6,"Un bon approbateur est aussi nécessaire qu’un bon correcteur.","Joseph Joubert"],[10,7,"On ne peut être juste, si l'on n'est pas humain.","Vauvenargues"],[10,8,"Les grandes pensées viennent du cœur.","Vauvenargues"],[10,10,"Ne coupez pas ce que vous pouvez dénouer.","Joseph Joubert"],[10,11,"La critique sans bonté trouble le goût et empoisonne les saveurs.","Joseph Joubert"],[10,12,"Toute autre science est dommageable à celui qui n'a la science de la bonté.","Michel de Montaigne"],[10,13,"Dans ce monde, il faut être un peu trop bon pour l'être assez.","Pierre Carlet de Chamblain de Marivaux"],[10,14,"Ceux qui aiment toujours n’ont pas le loisir de se plaindre et de se trouver malheureux.","Joseph Joubert"],[10,15,"On ne peut espérer de véritable affection que de ceux qui sont naturellement doux et aimants.","Joseph Joubert"],[10,16,"Tout ce qui multiplie les nœuds qui attachent l’homme à l’homme, le rend meilleur et plus heureux.","Joseph Joubert"],[10,17,"C’est un bonheur, une grande fortune d’être né bon.","Joseph Joubert"],[10,18,"Le cœur doit marcher avant l’esprit, et l’indulgence avant la vérité.","Joseph Joubert"],[10,19,"Le plaisir de donner est nécessaire au vrai bonheur ; mais le plus pauvre peut l’avoir.","Joseph Joubert"],[10,20,"Il faut porter en soi cette indulgence et cette attention qui font fleurir les pensées d’autrui.","Joseph Joubert"],[10,21,"La politesse est la fleur de l’humanité.","Joseph Joubert"],[10,22,"L’indulgence est une partie de la justice.","Joseph Joubert"],[10,23,"Il faut au moins mettre sa bienveillance et une certaine aménité entre tous les objets et soi.","Joseph Joubert"],[10,24,"Tu auras beaucoup fait pour toi-même, si tu rends ton ami le meilleur possible.","Sénèque"],[10,25,"Toujours, en obligeant les autres, on s’oblige soi-même.","Sénèque"],[10,26,"La multitude des affections élargit le cœur.","Joseph Joubert"],[10,27,"Il faut tenir ses sentiments près de son cœur.","Joseph Joubert"],[10,28,"La familiarité plaît, même sans bonté ; avec la bonté, elle enchante.","Joseph Joubert"],[10,29,"La politesse est à la bonté ce que les paroles sont à la pensée.","Joseph Joubert"],[10,30,"Qu’ils ne t’empêchent pas non plus d’être bienveillant pour eux.","Marc Aurèle"],[10,31,"Nous sommes susceptibles d’amitié, de justice, d’humanité, de compassion et de raison.","Vauvenargues"],[11,1,"On est heureux ou malheureux par une foule de choses qui ne paraissent pas, qu’on ne dit point et qu’on ne peut dire.","Chamfort"],[11,2,"La meilleure santé, c'est de ne pas sentir sa santé.","Jules Renard"],[11,4,"Heureux ceux qui ont une lyre dans le cœur, et dans l’esprit une musique qu’exécutent leurs actions !","Joseph Joubert"],[11,5,"Ce n’est pas l’abondance, mais l’excellence qui est richesse.","Joseph Joubert"],[11,6,"La simple idée que quelque bien est un bien.","Joseph Joubert"],[11,7,"Veux-tu que la vie te soit douce ?","Sénèque"],[11,8,"Que le premier tressaillement de joie au réveil, mon âme le doive à son regard !","Rabindranath Tagore"],[11,9,"Si quelqu’un a deux noms, il faut l’appeler du plus beau, du plus doux et du plus sonore.","Joseph Joubert"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const T=(t,hl)=>({id:uid(),t:t||'',done:false,hl:!!hl});
+const mk=(p,i1,i2,o)=>({prio:[T(p,!!p)],imp:[T(i1),T(i2)],other:o.map(x=>T(x))});
+const DEF={synced:false,gd:false,gdFolder:null,updatedAt:0,lastBackup:null,energy:null,date:null,hist:{},demo:false,
+  tasks:{haute:mk('Préparer le devis client','Répondre aux 3 mails urgents','Appeler la mutuelle',['Ranger le bureau 15 min','Faire la liste de courses']),
+         basse:mk('Envoyer un seul message important','Lancer une machine','Boire un grand verre d\'eau',[])},
+  plaisir:{t:'Un thé et dix pages de mon livre',done:false},
+  slots:[{k:'yoga',done:true},{k:'eau',done:false},{k:'marche',done:false},null,null,null],
+  mandala:{},color:'#ff9a5c',mant:null,
+  bubbles:{b1:'',b2:'',b3:'',b4:''},gifts:['','',''],
+  note:'',min:15,hide:false,snd:true};
+const STK={yoga:['🧘','Yoga'],sport:['🏃','Sport'],marche:['🚶','Marche'],eau:['💧','Eau'],medoc:['💊','Médicament'],lecture:['📖','Lecture'],respi:['🌬️','Respiration'],medit:['🕯️','Méditation'],repas:['🥗','Vrai repas'],dodo:['🛏️','Coucher tôt']};
+const TXT={haute:['Énergie haute','Tu as du carburant aujourd\'hui. Choisis ta priorité, surligne ce qui compte, la roue s\'occupe du reste.'],
+           basse:['Énergie basse','Journée douce. Une priorité, deux choses importantes, et c\'est déjà une journée qui compte.']};
+let S=null;
+try{S=JSON.parse(localStorage.getItem('planner-tdah-v2'))}catch(e){}
+if(!S)try{ /* reprise de l'ancienne version */
+  const o=JSON.parse(localStorage.getItem('planner-tdah-v1'));
+  if(o&&o.tasks){S={energy:o.energy,note:o.note,min:o.min,hide:o.hide,snd:o.snd,tasks:{}};
+    for(const e of['haute','basse']){const L=(o.tasks[e]||[]);S.tasks[e]={prio:[L[0]||T('',1)],imp:[L[1]||T(),L[2]||T()],other:L.slice(3)}}
+    if(o.routines){S.slots=o.routines.slice(0,6).map(r=>({k:r.k,done:r.done}));while(S.slots.length<6)S.slots.push(null)}}
+}catch(e){}
+if(!S&&window.claude?.hot?.data?.tasks)S=window.claude.hot.data;
+S=Object.assign(structuredClone(DEF),S||{});
+while(S.gifts.length<3)S.gifts.push('');
+const GCLIENT=''; /* identifiant client Google : à coller entre les guillemets, voir le guide de mise en place */
+const GD={tok:null,busy:false,syncing:false,timer:null,last:''};
+const save=()=>{S.updatedAt=Date.now();try{localStorage.setItem('planner-tdah-v2',JSON.stringify(S))}catch(e){}if(GD.tok&&!GD.syncing)gdSchedule()};
+window.claude?.hot?.snapshot?.(()=>S);
+const E=()=>S.energy||'haute';
+const G=()=>S.tasks[E()];
+const all=()=>{const g=G();return[...g.prio,...g.imp,...(E()==='haute'?g.other:[])]};
+const filled=()=>all().filter(x=>x.t.trim());
+const ico={hl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h7M14 4l6 6-9 9H5v-6z"/></svg>',
+del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1-4-6-4-5-1 .5 1.500 3 1 5 1zm0 0c1-4 6-4 5-1-.5 1.500-3 1-5 1z"/></svg>',
+heart:'<svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.300-8-11a4.500 4.500 0 018-2.800A4.500 4.500 0 0120 10c0 5.700-8 11-8 11z"/></svg>'};
+const ckb=x=>`<button class="ck" data-a="ck" aria-label="${x.done?'Décocher':'Cocher'}"><span></span></button>`;
+
+/* jours : archive et nouveau matin */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const nextDay=k=>{const[a,b,c]=k.split('-').map(Number);return dkey(new Date(a,b-1,c+1))};
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d};
+const todayK=dkey(new Date());
+const dayName=k=>{const[a,b,c]=k.split('-');return new Date(+a,b-1,+c).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})};
+function snap(){
+  const g=G(),o={e:E(),t:[],p:S.plaisir.t.trim()?{t:S.plaisir.t,d:S.plaisir.done}:null,g:S.gifts.filter(x=>x.trim()),
+    r:S.slots.filter(Boolean).map(r=>({k:r.k,d:r.done})),b:Object.fromEntries(Object.entries(S.bubbles).filter(([k,v])=>v.trim()))};
+  g.prio.concat(g.imp,g.other).forEach((x,i)=>{if(x.t.trim())o.t.push({t:x.t,d:x.done,l:i===0?'Priorité':i<3?'Importante':'Autre'})});
+  return o;
+}
+function rollover(key,next){
+  const o=snap();if(o.t.length||o.p||o.g.length||Object.keys(o.b).length)S.hist[key]=o;
+  S.tasks={haute:mk('','','',[]),basse:mk('','','',[])};S.energy=null;S.plaisir={t:'',done:false};S.gifts=['','',''];
+  S.bubbles={b1:'',b2:'',b3:'',b4:''};S.mandala={};S.mant=null;S.slots=[null,null,null,null,null,null];S.date=next||todayK;save();
+}
+function seedDemo(){
+  S.hist[dkey(dAgo(1))]={x:1,e:'basse',t:[{t:'Envoyer un seul message important',d:true,l:'Priorité'},{t:'Lancer une machine',d:true,l:'Importante'},{t:'Boire un grand verre d\'eau',d:false,l:'Importante'}],p:{t:'Un bain chaud',d:true},g:['un sourire','un message d\'une amie','un thé chaud'],r:[{k:'eau',d:true},{k:'dodo',d:true}],b:{b1:'Trop de mails en retard'}};
+  S.hist[dkey(dAgo(2))]={x:1,e:'haute',t:[{t:'Préparer le devis client',d:true,l:'Priorité'},{t:'Répondre aux 3 mails urgents',d:true,l:'Importante'},{t:'Appeler la mutuelle',d:true,l:'Importante'},{t:'Ranger le bureau 15 min',d:false,l:'Autre'}],p:{t:'Une série sur le canapé',d:true},g:['un compliment','un rayon de soleil','un bon café'],r:[{k:'yoga',d:true},{k:'marche',d:true},{k:'eau',d:false}],b:{b4:'Idée : un mini-atelier pour freelances TDAH'}};
+  S.hist[dkey(dAgo(3))]={x:1,e:'haute',t:[{t:'Finir la présentation',d:true,l:'Priorité'},{t:'Payer la facture',d:false,l:'Importante'}],p:null,g:['un film'],r:[{k:'sport',d:true}],b:{}};
+}
+if(!S.date){S.date=todayK;if(!Object.keys(S.hist).length)seedDemo();save()}
+else if(S.date<todayK)rollover(S.date);
+
+
+
+/* mantra + mandala */
+function mantIdx(){const[a,b,c]=S.date.split('-').map(Number);const i=MANT.findIndex(m=>m[0]===b-1&&m[1]===c);
+  return i>=0?i:Math.floor((new Date(a,b-1,c)-new Date(a,0,0))/864e5)%MANT.length}
+function renderMant(){
+  const m=MANT[mantIdx()]||['','Je fais de mon mieux, et mon mieux suffit pour aujourd\'hui.',''];
+  $('mtxt').textContent='« '+(m[2]||m[1])+' »';$('mau').textContent=m[3]||'';
+}
+const pt=(a,r)=>[100+r*Math.sin(a),100-r*Math.cos(a)].map(n=>n.toFixed(1));
+function drawMandala(){ /* un dessin par jour : motifs provisoires, en attendant les vrais mandalas */
+  const[y,m,dd]=S.date.split('-').map(Number),d=Math.floor((new Date(y,m-1,dd)-new Date(y,0,0))/864e5);
+  const n=[8,6,10,12][d%4],ring=d%3,A=2*Math.PI/n,K=[...Array(n).keys()];let r=0,h='';
+  h+=K.map(k=>`<path data-r="${r++}" d="M100 100L${pt((k-.5)*A,92)}A92 92 0 0 1 ${pt((k+.5)*A,92)}Z"/>`).join('');
+  const rx=Math.max(8,Math.min(17,Math.round(560/n/4)));
+  h+=K.map(k=>`<ellipse data-r="${r++}" cx="100" cy="52" rx="${rx}" ry="34" transform="rotate(${k*360/n} 100 100)"/>`).join('');
+  if(ring===1)h+=K.map(k=>{const[x,yy]=pt((k+.5)*A,80);return`<circle data-r="${r++}" cx="${x}" cy="${yy}" r="6"/>`}).join('');
+  if(ring===2)h+=K.map(k=>`<ellipse data-r="${r++}" cx="100" cy="70" rx="6" ry="12" transform="rotate(${(k+.5)*360/n} 100 100)"/>`).join('');
+  h+=`<circle data-r="${r++}" cx="100" cy="100" r="14"/>`;
+  $('mandala').innerHTML=h;
+}
+const COL=['#ff9a5c','#f2c94c','#5bb8b0','#9b7fd1','#f08fa8','#7fb8e8'];
+$('sw').innerHTML=COL.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c===S.color}"></button>`).join('');
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.color=b.dataset.c;save();[...$('sw').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function paintMandala(){document.querySelectorAll('#mandala [data-r]').forEach(el=>el.style.fill=S.mandala[el.dataset.r]||'')}
+$('mandala').onclick=e=>{const r=e.target.closest('[data-r]');if(!r)return;S.mandala[r.dataset.r]=S.color;save();paintMandala()};
+$('mclr').onclick=()=>{S.mandala={};save();paintMandala()};
+
+/* énergie */
+function renderEnergy(){
+  const e=E();document.body.dataset.e=e;
+  $('eH').setAttribute('aria-pressed',e==='haute');$('eB').setAttribute('aria-pressed',e==='basse');
+  $('ttl').textContent=TXT[e][0];$('sub').textContent=TXT[e][1];
+}
+/* tâches */
+function rowH(x,g,ph,del){return`<div class="trow ${x.done?'done':''} ${x.hl?'hl':''}" data-id="${x.id}" data-g="${g}">${ckb(x)}
+  <input value="${esc(x.t)}" placeholder="${ph}" aria-label="${ph}" data-a="ed">
+  <button class="ib hlb" data-a="hl" aria-label="Surligner" title="Surligner">${ico.hl}</button>
+  ${del?`<button class="ib" data-a="del" aria-label="Supprimer" title="Supprimer">${ico.del}</button>`:''}</div>`}
+function renderTasks(){
+  const g=G(),h=E()==='haute';
+  $('gP').innerHTML=rowH(g.prio[0],'prio','Ma tâche prioritaire…');
+  $('gI').innerHTML=g.imp.map(x=>rowH(x,'imp','Tâche importante…')).join('');
+  $('gOw').hidden=!h;
+  $('gO').innerHTML=g.other.map(x=>rowH(x,'other','Autre tâche…',1)).join('');
+  $('limit').textContent=h?'':'Page basse : les autres tâches attendent demain, c\'est un choix.';
+  const p=S.plaisir;
+  $('plz').innerHTML=`<button class="ck" data-a="pck" aria-label="${p.done?'Décocher':'Cocher'}"><span></span></button>${ico.heart}<input value="${esc(p.t)}" placeholder="Ma tâche pur kiff…" aria-label="Tâche plaisir" data-a="ped">`;
+  $('plz').classList.toggle('done',p.done);
+  renderDay();drawWheel();
+}
+function renderDay(){
+  const L=filled(),n=L.filter(x=>x.done).length,p=L.length?n/L.length:0;
+  $('fill').style.height=(p*100)+'%';
+  $('day').classList.toggle('full',p===1&&L.length>0);
+  $('dayTxt').innerHTML=p===1&&L.length?'Tout est fait.<small>La case est pleine. Tu peux souffler.</small>':`${n} sur ${L.length}<small>La case se remplit à chaque tâche cochée.</small>`;
+}
+const find=id=>all().concat(G().other).find(t=>t.id===id);
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('#gP button,#gI button,#gO button,#plz button');if(!b)return;
+  if(b.dataset.a==='pck'){S.plaisir.done=!S.plaisir.done;save();renderTasks();return}
+  const row=b.closest('.trow'),x=find(row.dataset.id);if(!x)return;
+  if(b.dataset.a==='ck')x.done=!x.done;
+  if(b.dataset.a==='hl')x.hl=!x.hl;
+  if(b.dataset.a==='del'){const o=G().other;o.splice(o.indexOf(x),1)}
+  save();renderTasks();
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.dataset.a==='ped'){S.plaisir.t=t.value;save();return}
+  if(t.dataset.a!=='ed')return;
+  const x=find(t.closest('.trow').dataset.id);x.t=t.value;save();renderDay();drawWheel();
+});
+$('addF').addEventListener('submit',ev=>{
+  ev.preventDefault();const v=$('newT').value.trim();if(!v)return;
+  G().other.push(T(v));$('newT').value='';save();renderTasks();
+});
+$('eH').onclick=()=>{S.energy='haute';save();renderEnergy();renderTasks()};
+$('eB').onclick=()=>{S.energy='basse';save();renderEnergy();renderTasks()};
+
+/* roue */
+let rot=0,chosen=null;
+const cols=['var(--acc)','var(--acc2)','var(--done)','var(--bg)'];
+const todo=()=>filled().filter(x=>!x.done);
+const cut=t=>t.length>17?t.slice(0,16)+'…':t;
+function drawWheel(){
+  const L=todo(),g=$('wheel'),n=L.length;
+  if(!n){g.innerHTML='<circle cx="150" cy="150" r="140" fill="var(--acc2)"/><text x="150" y="156" text-anchor="middle" fill="var(--ink)" font-size="16" font-family="Lexend">Plus rien à tirer</text>';return}
+  if(n===1){g.innerHTML=`<circle cx="150" cy="150" r="140" fill="var(--acc)"/><text x="150" y="156" text-anchor="middle" fill="#1d2433" font-size="15" font-family="Lexend">${esc(cut(L[0].t))}</text>`;return}
+  const a=2*Math.PI/n;
+  g.innerHTML=L.map((x,i)=>{
+    const a0=i*a-Math.PI/2,a1=a0+a,r=140;
+    const p0=[150+r*Math.cos(a0),150+r*Math.sin(a0)],p1=[150+r*Math.cos(a1),150+r*Math.sin(a1)];
+    const deg=(a0+a1)/2*180/Math.PI,c=cols[i%(n%4===1&&i===n-1?3:4)];
+    return `<path d="M150 150L${p0}A${r} ${r} 0 ${a>Math.PI?1:0} 1 ${p1}Z" fill="${c}" stroke="var(--card)" stroke-width="3"/>
+    <text transform="translate(150 150) rotate(${deg}) translate(78 5)" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-family="Atkinson Hyperlegible">${esc(cut(x.t))}</text>`}).join('')+'<circle cx="150" cy="150" r="16" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>';
+}
+$('spin').onclick=()=>{
+  const L=todo();if(!L.length){$('res').textContent='Tout est fait, rien à tirer.';return}
+  const i=Math.floor(Math.random()*L.length),a=360/L.length;
+  const target=360-(i*a+a/2);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  rot=rot-(rot%360)+(reduce?0:360*5)+target;
+  $('wheel').style.transform=`rotate(${rot}deg)`;
+  $('res').textContent='…';chosen=L[i];
+  setTimeout(()=>{
+    $('res').textContent='Maintenant : '+chosen.t;
+    const li=document.querySelector(`.trow[data-id="${chosen.id}"]`);
+    if(li){li.classList.remove('pick');void li.offsetWidth;li.classList.add('pick')}
+  },reduce?50:4100);
+};
+
+/* minuteur */
+const C=2*Math.PI*84;$('arc').style.strokeDasharray=C;
+let left=S.min*60,run=null,ac=null;
+$('chips').innerHTML=[5,15,25].map(m=>`<button data-m="${m}" aria-pressed="${m===S.min}">${m} min</button>`).join('');
+function tdraw(){
+  const p=left/(S.min*60);$('arc').style.strokeDashoffset=C*(1-p);
+  const m=Math.floor(left/60),s=left%60;
+  $('tnum').textContent=S.hide?'':`${m}:${String(s).padStart(2,'0')}`;
+}
+function stop(){clearInterval(run);run=null;$('tGo').textContent='Démarrer'}
+function chime(){
+  if(!S.snd||!ac)return;
+  [523.25,659.25,783.99].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+    const t=ac.currentTime+i*.45;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+1.6);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7)});
+}
+$('tGo').onclick=()=>{
+  if(run){stop();return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(left<=0)left=S.min*60;
+  $('tGo').textContent='Pause';
+  run=setInterval(()=>{left--;tdraw();if(left<=0){stop();chime();$('tnum').textContent=S.hide?'':'Fini';}},1000);
+};
+$('tRe').onclick=()=>{stop();left=S.min*60;tdraw()};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.min=+b.dataset.m;save();
+  [...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));stop();left=S.min*60;tdraw()};
+$('hideN').checked=S.hide;$('hideN').onchange=e=>{S.hide=e.target.checked;save();tdraw()};
+$('snd').checked=S.snd;$('snd').onchange=e=>{S.snd=e.target.checked;save()};
+$('goT').onclick=()=>{$('hTm').scrollIntoView({behavior:'smooth',block:'center'});if(!run)$('tGo').click()};
+tdraw();
+
+/* routines : emplacements */
+$('pal').innerHTML=Object.entries(STK).map(([k,[e,l]])=>`<button class="stk" draggable="true" data-k="${k}" aria-label="Placer ${l}"><b>${e}</b>${l}</button>`).join('');
+function renderSlots(){
+  $('slots').innerHTML=S.slots.map((r,i)=>{
+    if(!r)return`<div class="slot" data-i="${i}"><span class="plus">Emplacement libre</span></div>`;
+    const[e,l]=STK[r.k]||['•',r.k];
+    return`<div class="slot full ${r.done?'ok':''}" data-i="${i}"><button class="st" data-a="tg" aria-label="${l} : ${r.done?'fait':'à faire'}"><b>${e}</b>${esc(l)}</button><button class="x" data-a="rm" aria-label="Retirer ${l}">×</button></div>`}).join('');
+}
+const putSlot=(i,k)=>{S.slots[i]={k,done:false};save();renderSlots()};
+$('pal').addEventListener('dragstart',e=>{const b=e.target.closest('.stk');if(b)e.dataTransfer.setData('text/plain',b.dataset.k)});
+let pick=null;
+const showPick=()=>{[...$('pal').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===pick));$('pickMsg').textContent=pick?'Vignette choisie : touche maintenant un emplacement libre.':''};
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.stk');if(!b)return;pick=pick===b.dataset.k?null:b.dataset.k;showPick()});
+const sl=$('slots');
+sl.addEventListener('dragover',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();s.classList.add('over')});
+sl.addEventListener('dragleave',e=>{const s=e.target.closest('.slot');if(s)s.classList.remove('over')});
+sl.addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();s.classList.remove('over');const k=e.dataTransfer.getData('text/plain');if(STK[k])putSlot(+s.dataset.i,k)});
+sl.addEventListener('click',e=>{const sp=e.target.closest('.slot');if(sp&&!sp.classList.contains('full')&&pick){putSlot(+sp.dataset.i,pick);pick=null;showPick();return}
+  const b=e.target.closest('button');if(!b)return;const i=+b.closest('.slot').dataset.i;
+  if(b.dataset.a==='tg')S.slots[i].done=!S.slots[i].done;else S.slots[i]=null;save();renderSlots()});
+
+/* vide-cerveau */
+const SHAPES={
+ cloud:'<path d="M48 112C14 112 6 76 30 66C16 38 52 18 78 34C90 6 140 6 150 34C180 26 198 62 172 76C196 94 180 112 148 112Z"/>',
+ round:'<rect x="2" y="2" width="196" height="116" rx="46" vector-effect="non-scaling-stroke"/>',
+ idea:'<rect x="2" y="2" width="196" height="116" rx="14" vector-effect="non-scaling-stroke"/>'};
+const BUB=[['b1','cloud','Ce qui m\'embête'],['b2','cloud','Mes soucis'],['b3','round','Mes émotions fortes'],['b4','idea','Mes idées à ne pas oublier']];
+$('bubbles').innerHTML=BUB.map(([id,sh,lab])=>`<div class="bub ${sh}"><svg viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">${SHAPES[sh]}</svg>
+  <div class="in"><label for="${id}">${lab}</label><textarea id="${id}" placeholder="Écris ici, sans trier…">${esc(S.bubbles[id]||'')}</textarea></div></div>`).join('');
+$('bubbles').addEventListener('input',e=>{if(e.target.id&&e.target.id in S.bubbles){S.bubbles[e.target.id]=e.target.value;save()}});
+
+/* cadeaux */
+$('gifts').innerHTML=[0,1,2].map(i=>`<div class="g">${ico.gift}<input id="gf${i}" value="${esc(S.gifts[i]||'')}" placeholder="Cadeau n°${i+1}…" aria-label="Cadeau ${i+1}"></div>`).join('');
+$('sug').innerHTML=['un sourire','un rire','un compliment','une belle fleur observée','un rayon de soleil','une tâche réalisée','un défi relevé'].map(s=>`<button>${s}</button>`).join('');
+$('gifts').addEventListener('input',e=>{const i=+e.target.id.slice(2);if(i>=0){S.gifts[i]=e.target.value;save()}});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  let i=S.gifts.findIndex(g=>!g.trim());if(i<0)i=2;S.gifts[i]=b.textContent;$('gf'+i).value=b.textContent;save()});
+
+/* comparatif */
+const CMP=[
+ ['Choisir haute ou basse, haute par défaut','y|Oui, mémorisé','p|Deux pages et un lien de chaque côté, pas de choix par défaut automatique','y|Deux pages, signets cliquables'],
+ ['Cocher et rayer','y|Oui, la tâche se raye en cochant','y|Oui, la case à cocher raye le texte','p|Cases cochables, rayure seulement à la main dans une app d\'annotation'],
+ ['Surligner','y|Un bouton','y|Surlignage du texte','p|Dans l\'app de lecture (Goodnotes, Acrobat…)'],
+ ['Écrire','y|Oui','y|Oui','p|Champs de texte de taille fixe, ou écriture au stylet'],
+ ['Colorier un mandala','y|Oui, touche et colore','n|Non','p|Seulement en l\'imprimant, ou dans une app de dessin'],
+ ['Glisser des vignettes de routines','y|Glisser ou toucher, vers des emplacements','p|Taper l\'émoji, ou une colonne de choix dans une base','p|Vignettes numériques dans Goodnotes, pas dans un PDF classique'],
+ ['Garder l\'historique des jours','p|Oui, dans le navigateur de chaque appareil','y|Oui, une base de données garde chaque jour, sur tous les appareils','n|Non'],
+ ['Case qui se colore quand tout est fait','y|Oui, elle se remplit au fil des tâches','p|Une formule peut afficher une barre de progression ou un texte coloré, pas colorer un bloc','n|Non, les scripts PDF marchent mal hors Acrobat'],
+ ['Roue qui tire au sort','y|Oui, sur les tâches restantes','n|Pas de hasard en natif. Widget externe intégré, sans lien avec les tâches','n|Non'],
+ ['Minuteur visuel et doux','y|Oui, chiffres masquables, son doux','p|Widget externe intégré (type Pomodoro)','n|Non'],
+ ['Coût et accès pour l\'acheteuse','p|Un lien à ouvrir, rien à installer. Hébergement à prévoir','p|Compte Notion obligatoire, duplication du modèle','y|Un fichier, aucune inscription']];
+$('cmp').innerHTML=CMP.map(r=>'<tr><td>'+esc(r[0])+'</td>'+r.slice(1).map(c=>{const[k,t]=c.split('|');return`<td class="${k}">${esc(t)}</td>`}).join('')+'</tr>').join('');
+
+
+/* historique */
+function renderHist(){
+  const ks=Object.keys(S.hist).sort().reverse();
+  $('hist').innerHTML=ks.length?ks.map(k=>{const h=S.hist[k],n=h.t.filter(x=>x.d).length;
+    const li=h.t.map(x=>`<li class="${x.d?'d':''}">${esc(x.t)} <span class="small">· ${x.l}</span></li>`).join('');
+    const br=BUB.filter(b=>h.b[b[0]]).map(b=>`<p><b>${esc(b[2])} :</b> ${esc(h.b[b[0]])}</p>`).join('');
+    return `<details><summary><b>${esc(dayName(k))}</b> <span class="small">· ${h.e==='basse'?'énergie basse':'énergie haute'} · ${n} sur ${h.t.length} tâches${h.g.length?` · ${h.g.length} cadeau${h.g.length>1?'x':''}`:''}</span>${h.x?'<span class="mq">exemple</span>':''}</summary>
+    <div class="hd">${li?`<ul>${li}</ul>`:''}${h.p?`<p class="${h.p.d?'d':''}"><b>Pur kiff :</b> ${esc(h.p.t)}</p>`:''}
+    ${h.r.length?`<p><b>Routines :</b> ${h.r.map(r=>`<span class="${r.d?'':'d0'}">${(STK[r.k]||['•'])[0]} ${esc((STK[r.k]||['',r.k])[1])}${r.d?'':' (non faite)'}</span>`).join(', ')}</p>`:''}
+    ${h.g.length?`<p><b>Cadeaux :</b> ${h.g.map(esc).join(', ')}</p>`:''}${br}</div></details>`}).join(''):'<p class="small">Ton premier jour sera archivé demain matin.</p>';
+}
+$('simDay').onclick=()=>{rollover(S.date,nextDay(S.date));renderAll();$('hist').closest('section').scrollIntoView({behavior:'smooth'})};
+/* sauvegarde manuelle */
+function restoreFrom(txt){
+  try{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.tasks||!o.hist)throw 0;
+    S=Object.assign(structuredClone(DEF),o);while(S.gifts.length<3)S.gifts.push('');if(S.date<todayK)rollover(S.date);save();renderAll();$('bkMsg').textContent='Données restaurées.'}
+  catch(e){$('bkMsg').textContent='Ce fichier ne ressemble pas à une sauvegarde du planner.'}
+}
+function bkState(){
+  const n=Object.values(S.hist).filter(h=>!h.x).length,l=S.lastBackup;
+  const days=l?Math.floor((new Date(todayK)-new Date(l))/864e5):null;
+  $('bkStatus').textContent=l?`Dernière sauvegarde : ${days<=0?'aujourd\'hui':'il y a '+days+' jour'+(days>1?'s':'')}.${days>30?' Pense à en refaire une.':''}`:(n?'Tu n\'as encore jamais téléchargé de sauvegarde.':'');
+}
+$('bkDl').onclick=()=>{
+  try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='planner-sauvegarde-'+todayK+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    S.lastBackup=todayK;save();bkState();$('bkMsg').textContent='Fichier téléchargé. Range-le dans ton dossier Planner.'}
+  catch(e){$('bkMsg').textContent='Le téléchargement a échoué : utilise « Autre méthode » ci-dessous.'}
+};
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(String(r.result));r.readAsText(f);e.target.value=''};
+$('bkCopy').onclick=async()=>{const j=JSON.stringify(S);$('bk').value=j;$('bk').select();
+  try{await navigator.clipboard.writeText(j);$('bkMsg').textContent='Copié. Colle-le dans une note ou un mail pour le garder.'}
+  catch(e){$('bkMsg').textContent='Copie refusée : le texte est dans la case, sélectionne-le et copie-le à la main.'}};
+$('bkRest').onclick=()=>restoreFrom($('bk').value);
+try{navigator.storage?.persist?.()}catch(e){}
+/* bouton IA : message générique à coller */
+const STUCK='Je suis adulte avec un TDAH et je suis bloqué(e) sur une tâche : [écris ici ta tâche].\n\nDécoupe-la en 4 à 6 micro-tâches de 10 minutes maximum, la première devant être ridiculement facile. Une ligne par micro-tâche. Ne me pose pas de questions, donne directement la liste.';
+$('aiOut').value=STUCK;$('aiOut').addEventListener('focus',e=>e.target.select());
+$('stuck').onclick=async()=>{
+  try{await navigator.clipboard.writeText(STUCK);$('aiMsg').textContent='Copié !'}
+  catch(err){$('aiOut').select();$('aiMsg').textContent='Copie refusée : le texte est sélectionné, copie-le à la main.'}};
+
+/* GD-START synchronisation avec le Google Drive de la cliente (dossier visible, un fichier par jour) */
+const SCOPE='https://www.googleapis.com/auth/drive.file',GDIR='Planner TDAH';
+let tokClient=null;
+const hasData=o=>o.t.length||o.p||o.g.length||Object.keys(o.b).length;
+const cur=()=>({energy:S.energy,tasks:S.tasks,plaisir:S.plaisir,gifts:S.gifts,bubbles:S.bubbles,mandala:S.mandala,slots:S.slots,mant:S.mant});
+function gdUi(msg){
+  const on=!!GCLIENT;let t=msg,b='';
+  if(!on)t='La connexion Google n\'est pas encore activée sur cette page.';
+  else if(!msg){
+    if(GD.tok){t='Connecté à Google Drive.'+(GD.last?' Dernière synchronisation à '+GD.last+'.':'');b='Synchroniser maintenant'}
+    else if(!tokClient)t=window.google?.accounts?'Préparation de Google…':'Google est inaccessible pour le moment. Tes données restent dans ce navigateur.';
+    else{t=S.gd?'Reconnexion nécessaire pour continuer à synchroniser.':'Pour retrouver ton historique sur tous tes appareils, connecte ton Google Drive.';b=S.gd?'Se reconnecter à Google':'Se connecter avec Google'}
+  }else if(GD.tok)b='Synchroniser maintenant';
+  else if(tokClient)b=S.gd?'Se reconnecter à Google':'Se connecter avec Google';
+  $('gdStatus').textContent=t;$('gdBtn').hidden=!b||GD.busy;if(b)$('gdBtn').textContent=b;
+  $('gdLink').hidden=!(GD.tok&&S.gdFolder);if(S.gdFolder)$('gdLink').href='https://drive.google.com/drive/folders/'+S.gdFolder;
+}
+function gdInit(){
+  try{tokClient=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:SCOPE,callback:r=>{
+    if(r.error){gdUi('La connexion a été refusée ou interrompue.');return}
+    GD.tok=r.access_token;S.gd=true;save();gdUi();gdSync()}})}catch(e){}
+  gdUi();
+}
+function gdLoad(){
+  if(!GCLIENT){gdUi();return}
+  if(window.google?.accounts){gdInit();return}
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=gdInit;sc.onerror=()=>gdUi();document.head.appendChild(sc);gdUi();
+}
+async function gdApi(path,opt={}){
+  const r=await fetch('https://www.googleapis.com'+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+GD.tok}});
+  if(r.status===401)throw new Error('auth');
+  if(!r.ok)throw new Error('http '+r.status);
+  return r;
+}
+async function gdFolder(){
+  if(S.gdFolder){try{const f=await(await gdApi('/drive/v3/files/'+S.gdFolder+'?fields=id,trashed')).json();if(!f.trashed)return S.gdFolder}catch(e){if(e.message==='auth')throw e}}
+  const q=encodeURIComponent(`name='${GDIR}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const j=await(await gdApi('/drive/v3/files?q='+q+'&fields=files(id)&spaces=drive')).json();
+  if(j.files.length)S.gdFolder=j.files[0].id;
+  else S.gdFolder=(await(await gdApi('/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GDIR,mimeType:'application/vnd.google-apps.folder'})})).json()).id;
+  return S.gdFolder;
+}
+async function gdList(folder){
+  const q=encodeURIComponent(`'${folder}' in parents and trashed=false`),out={};let pt='';
+  do{const j=await(await gdApi('/drive/v3/files?q='+q+'&fields=nextPageToken,files(id,name)&pageSize=1000'+(pt?'&pageToken='+pt:''))).json();
+    for(const f of j.files)out[f.name]=f;pt=j.nextPageToken}while(pt);
+  return out;
+}
+const gdRead=async id=>(await gdApi('/drive/v3/files/'+id+'?alt=media')).json();
+async function gdWrite(folder,name,obj,id){
+  const b='gdb'+Date.now(),meta=id?{}:{name,parents:[folder],mimeType:'application/json'};
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(obj)}\r\n--${b}--`;
+  const r=await gdApi(id?`/upload/drive/v3/files/${id}?uploadType=multipart&fields=id`:'/upload/drive/v3/files?uploadType=multipart&fields=id',
+    {method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
+  return (await r.json()).id;
+}
+function gdSchedule(){clearTimeout(GD.timer);GD.timer=setTimeout(gdSync,2500)}
+async function gdSync(){
+  if(!GD.tok||GD.busy)return;
+  GD.busy=true;GD.syncing=true;gdUi('Synchronisation…');
+  try{
+    let changed=false;const folder=await gdFolder(),files=await gdList(folder);
+    for(const[n,f]of Object.entries(files)){const m=n.match(/^jour-(\d{4}-\d\d-\d\d)\.json$/);if(m&&!S.hist[m[1]]){S.hist[m[1]]=await gdRead(f.id);changed=true}}
+    const pf=files['page-du-jour.json'];let remoteNewer=false;
+    if(pf){const r=await gdRead(pf.id);
+      if(r.date<S.date){if(r.snap&&hasData(r.snap)&&!S.hist[r.date]){S.hist[r.date]=r.snap;changed=true}}
+      else if(r.date>S.date){rollover(S.date,r.date);Object.assign(S,r.cur);S.updatedAt=r.updatedAt;changed=remoteNewer=true}
+      else if(r.updatedAt>(S.updatedAt||0)||!S.synced||!hasData(snap())){Object.assign(S,r.cur);S.updatedAt=r.updatedAt;changed=remoteNewer=true}}
+    for(const[k,h]of Object.entries(S.hist)){if(!h.x&&!files['jour-'+k+'.json'])await gdWrite(folder,'jour-'+k+'.json',h)}
+    if(!remoteNewer)await gdWrite(folder,'page-du-jour.json',{date:S.date,updatedAt:S.updatedAt,snap:snap(),cur:cur()},pf&&pf.id);
+    GD.last=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    if(!S.synced){S.synced=true;changed=true}
+    if(changed){const u=S.updatedAt;save();S.updatedAt=u;renderAll()}
+    GD.busy=false;gdUi();
+  }catch(e){
+    GD.busy=false;
+    if(e.message==='auth'){GD.tok=null;gdUi()}else gdUi('Synchronisation impossible pour le moment ('+e.message+'). Tes données restent dans ce navigateur.');
+  }finally{GD.busy=false;GD.syncing=false}
+}
+$('gdBtn').onclick=()=>{if(GD.tok)gdSync();else if(tokClient)tokClient.requestAccessToken()};
+/* GD-END */
+function renderAll(){
+  $('today').textContent=dayName(S.date);renderMant();drawMandala();paintMandala();renderEnergy();renderTasks();renderSlots();
+  for(const id in S.bubbles)if($(id))$(id).value=S.bubbles[id];
+  [0,1,2].forEach(i=>{$('gf'+i).value=S.gifts[i]||''});
+  renderHist();bkState();
+}
+renderAll();
+gdLoad();
+}
+</script>
+</body>
+</html>
